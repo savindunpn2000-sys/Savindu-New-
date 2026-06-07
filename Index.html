@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savindu's Diaries</title>
+  <meta name="description" content="Savindu's Diaries — a premium personal media website for sharing photos and videos with an elegant admin dashboard." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-2: #0d1425;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-2: rgba(2, 6, 23, 0.7);
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #e5eefc;
+      --muted: #9fb0cc;
+      --accent: #8b5cf6;
+      --accent-2: #22c55e;
+      --accent-3: #38bdf8;
+      --danger: #fb7185;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+      --radius: 24px;
+      --radius-lg: 32px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(139,92,246,.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(56,189,248,.18), transparent 25%),
+        radial-gradient(circle at bottom left, rgba(34,197,94,.12), transparent 28%),
+        linear-gradient(180deg, #050814 0%, #090f1d 45%, #050814 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.06;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><filter id="n"><feTurbulence baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="180" height="180" filter="url(%23n)" opacity="0.4"/></svg>');
+      mix-blend-mode: overlay;
+      z-index: 1;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+      background: rgba(8, 12, 22, 0.62);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      box-shadow: 0 12px 28px rgba(139,92,246,.35);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .nav a, .pill, .ghost-btn, .primary-btn, .danger-btn {
+      transition: 0.25s ease;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 999px;
+    }
+
+    .nav a:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17,24,39,0.82), rgba(7,11,20,0.72));
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+      min-height: 410px;
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: auto -25% -45% auto;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(139,92,246,.32), transparent 60%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      color: #c7d2fe;
+      font-size: 0.88rem;
+    }
+
+    .title {
+      margin: 18px 0 12px;
+      font-size: clamp(2.4rem, 6vw, 4.9rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.8;
+      max-width: 60ch;
+      margin: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .primary-btn, .ghost-btn, .danger-btn, .pill {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), #ec4899);
+      color: white;
+      box-shadow: 0 14px 28px rgba(139,92,246,.35);
+    }
+    .primary-btn:hover { transform: translateY(-1px); }
+    .ghost-btn {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .ghost-btn:hover { background: rgba(255,255,255,0.1); }
+    .danger-btn {
+      background: rgba(251,113,133,0.14);
+      color: #fecdd3;
+      border: 1px solid rgba(251,113,133,0.25);
+    }
+    .danger-btn:hover { background: rgba(251,113,133,0.2); }
+
+    .hero-side {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+    .stat span { color: var(--muted); font-size: 0.86rem; }
+
+    .avatar-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 110px;
+      aspect-ratio: 1;
+      border-radius: 28px;
+      object-fit: cover;
+      background: linear-gradient(135deg, rgba(139,92,246,.8), rgba(56,189,248,.8));
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .avatar-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .meta {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section {
+      margin-top: 24px;
+      padding: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+    .section-head p { margin: 6px 0 0; color: var(--muted); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-top: 12px;
+    }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(139,92,246,.7), rgba(56,189,248,.55));
+      flex: 0 0 auto;
+    }
+
+    .social-link small, .muted { color: var(--muted); }
+
+    .upload-box {
+      border: 1px dashed rgba(255,255,255,0.18);
+      border-radius: 24px;
+      padding: 20px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="file"], input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(2,6,23,0.5);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #7c8aa8; }
+
+    .gallery-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active, .chip:hover { color: white; background: rgba(139,92,246,0.22); border-color: rgba(139,92,246,0.35); }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .media {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      min-height: 240px;
+    }
+
+    .media img, .media video {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+      background: #08111f;
+    }
+
+    .media .overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 14px;
+      background: linear-gradient(180deg, transparent, rgba(4,8,20,0.95));
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .caption {
+      margin: 6px 0 0;
+      color: #dbeafe;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .media-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.08);
+      color: white;
+    }
+    .mini-btn:hover { background: rgba(255,255,255,0.14); }
+    .mini-btn.del { background: rgba(251,113,133,0.18); }
+    .mini-btn.del:hover { background: rgba(251,113,133,0.28); }
+
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+    }
+
+    .admin-panel { display: none; }
+    .admin-panel.show { display: block; }
+
+    .notice {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.18);
+      color: #dbeafe;
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    @media (max-width: 980px) {
+      .hero, .grid-3, .media-grid { grid-template-columns: 1fr 1fr; }
+      .hero-main { min-height: auto; }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 20px, 1000px); }
+      .topbar { border-radius: 24px; padding: 14px; }
+      .nav { display: none; }
+      .hero, .grid-3, .media-grid, .stat-grid { grid-template-columns: 1fr; }
+      .hero-main, .hero-side, .section { padding: 18px; }
+      .avatar-card { grid-template-columns: 1fr; text-align: center; }
+      .avatar { justify-self: center; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <div class="wrap">
+    <header class="topbar panel">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Camera / diary icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Savindu's Diaries</h1>
+          <p>Elegant personal media sharing platform</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a href="#profile">Profile</a>
+        <a href="#media">Media</a>
+        <a href="#admin">Admin</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main panel">
+        <span class="eyebrow">✨ Premium • Responsive • Editable • GitHub-ready</span>
+        <h2 class="title">Share your stories through photos and videos.</h2>
+        <p class="subtitle">
+          Savindu's Diaries is a modern personal media website built with a striking dark glassmorphism design,
+          social profiles, media gallery, and an admin dashboard layout for future backend integration.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#media">View Gallery</a>
+          <a class="ghost-btn" href="#admin">Open Admin Panel</a>
+          <button class="ghost-btn" id="loadDemoBtn" type="button">Load Demo Media</button>
+        </div>
+
+        <div class="notice">
+          This starter is built as a single editable HTML file for easy GitHub Pages publishing.
+          The admin upload/delete actions below currently use browser storage for demo purposes. Later, you can connect a real backend API.
+        </div>
+      </div>
+
+      <aside class="hero-side panel" id="profile">
+        <div class="avatar-card">
+          <img class="avatar" id="profileAvatar" alt="Profile preview" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80" />
+          <div>
+            <h3>Savindu Nipun</h3>
+            <div class="meta">
+              <div class="meta-row"><span>🎂</span><span>Age: 26 Years Old</span></div>
+              <div class="meta-row"><span>✉️</span><span>Email: savindunipun2000@gmail.com</span></div>
+              <div class="meta-row"><span>📱</span><span>Phone: 0781952866</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><strong id="photoCount">12</strong><span>Photos</span></div>
+          <div class="stat"><strong id="videoCount">6</strong><span>Videos</span></div>
+          <div class="stat"><strong>4</strong><span>Social Links</span></div>
+          <div class="stat"><strong>1</strong><span>Admin Hub</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section panel" id="contact">
+      <div class="section-head">
+        <div>
+          <h2>Contact & Social Profiles</h2>
+          <p>All your key contact details in one premium card layout.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">✉️</div>
+            <div>
+              <strong>Email</strong>
+              <div class="muted">savindunipun2000@gmail.com</div>
+            </div>
+          </div>
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">📞</div>
+            <div>
+              <strong>Phone</strong>
+              <div class="muted">0781952866</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">🎵</div>
+            <div>
+              <strong>TikTok</strong>
+              <div class="muted">@_dreamhunter_xx</div>
+            </div>
+          </div>
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">📸</div>
+            <div>
+              <strong>Instagram</strong>
+              <div class="muted">@dream_hunter_010</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">📘</div>
+            <div>
+              <strong>Facebook</strong>
+              <div class="muted">Savindu Nipun</div>
+            </div>
+          </div>
+          <div class="social-link">
+            <div class="icon" aria-hidden="true">🔗</div>
+            <div>
+              <strong>Website</strong>
+              <div class="muted">Savindu's Diaries</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section panel" id="media">
+      <div class="section-head">
+        <div>
+          <h2>Media Gallery</h2>
+          <p>Upload photos and videos, preview them instantly, and manage them from the admin panel.</p>
+        </div>
+        <div class="chips" aria-label="Gallery filters">
+          <button class="chip active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="photo" type="button">Photos</button>
+          <button class="chip" data-filter="video" type="button">Videos</button>
+        </div>
+      </div>
+
+      <div class="upload-box" id="admin">
+        <div class="upload-row" style="margin-bottom:12px;">
+          <input id="mediaTitle" type="text" placeholder="Caption / title for the uploaded media" />
+          <input id="mediaFile" type="file" accept="image/*,video/*" />
+          <button class="primary-btn" id="uploadBtn" type="button">Upload Media</button>
+        </div>
+        <small class="muted">Tip: For a real public website, upload files to a backend or cloud storage such as S3, Cloudinary, or Firebase Storage.</small>
+      </div>
+
+      <div class="admin-bar" style="margin-top:16px;">
+        <div>
+          <strong>Admin Control</strong>
+          <div class="muted">Toggle dashboard settings, add content, and delete items.</div>
+        </div>
+        <div class="upload-row">
+          <input id="adminPassword" type="password" placeholder="Admin password" style="max-width:240px;" />
+          <button class="ghost-btn" id="loginBtn" type="button">Unlock Admin</button>
+          <button class="danger-btn" id="logoutBtn" type="button">Lock</button>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel">
+        <div class="notice">
+          Admin mode is unlocked. In a production version, connect this to secure authentication (for example: Node.js + JWT, PHP session auth, or Python Flask/Django auth).
+        </div>
+      </div>
+
+      <div class="media-grid" id="gallery" style="margin-top:18px;">
+        <!-- media items injected by JS -->
+      </div>
+    </section>
+
+    <section class="section panel">
+      <div class="section-head">
+        <div>
+          <h2>Recommended Backend Architecture</h2>
+          <p>A clean structure for turning this front end into a full production platform.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <strong>Frontend</strong>
+          <p class="muted">HTML, CSS, JavaScript for the interface, gallery, upload UI, and admin dashboard.</p>
+        </div>
+        <div class="card">
+          <strong>Server Side</strong>
+          <p class="muted">Use Node.js or PHP for API endpoints. Python with Flask/Django also works well.</p>
+        </div>
+        <div class="card">
+          <strong>Database</strong>
+          <p class="muted">Choose MySQL for structured user/media data or MongoDB for flexible media metadata.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© <span id="year"></span> Savindu's Diaries — designed for easy editing and GitHub publishing</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'savindus_diaries_media_v1';
+    const ADMIN_KEY = 'savindus_diaries_admin_unlocked';
+    const ADMIN_PASSWORD = 'Savindu@2026';
+
+    const gallery = document.getElementById('gallery');
+    const photoCount = document.getElementById('photoCount');
+    const videoCount = document.getElementById('videoCount');
+    const adminPanel = document.getElementById('adminPanel');
+    const yearEl = document.getElementById('year');
+    yearEl.textContent = new Date().getFullYear();
+
+    const seedMedia = [
+      { id: crypto.randomUUID(), type: 'photo', title: 'Golden hour portrait', src: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=80' },
+      { id: crypto.randomUUID(), type: 'photo', title: 'City lights moment', src: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1200&q=80' },
+      { id: crypto.randomUUID(), type: 'photo', title: 'Creative travel snapshot', src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=80' },
+      { id: crypto.randomUUID(), type: 'video', title: 'Reel preview sample', src: 'https://www.w3schools.com/html/mov_bbb.mp4' },
+      { id: crypto.randomUUID(), type: 'video', title: 'Cinematic clip sample', src: 'https://www.w3schools.com/html/movie.mp4' },
+      { id: crypto.randomUUID(), type: 'photo', title: 'Relaxed pose', src: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=1200&q=80' }
+    ];
+
+    let media = loadMedia();
+    let currentFilter = 'all';
+
+    function loadMedia() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (!stored) return [...seedMedia];
+      try {
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...seedMedia];
+      } catch {
+        return [...seedMedia];
+      }
+    }
+
+    function saveMedia() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(media));
+    }
+
+    function render() {
+      const filtered = currentFilter === 'all' ? media : media.filter(m => m.type === currentFilter);
+      gallery.innerHTML = '';
+
+      filtered.forEach(item => {
+        const el = document.createElement('article');
+        el.className = 'media';
+        el.dataset.type = item.type;
+        el.innerHTML = `
+          ${item.type === 'photo'
+            ? `<img src="${item.src}" alt="${escapeHtml(item.title)}" loading="lazy" />`
+            : `<video src="${item.src}" controls playsinline preload="metadata"></video>`}
+          <div class="overlay">
+            <div>
+              <span class="badge">${item.type.toUpperCase()}</span>
+              <div class="caption">${escapeHtml(item.title || 'Untitled')}</div>
+            </div>
+            <div class="media-actions">
+              <button class="mini-btn" type="button" data-action="download" data-id="${item.id}">Download</button>
+              <button class="mini-btn del" type="button" data-action="delete" data-id="${item.id}">Delete</button>
+            </div>
+          </div>
+        `;
+        gallery.appendChild(el);
+      });
+
+      const photos = media.filter(m => m.type === 'photo').length;
+      const videos = media.filter(m => m.type === 'video').length;
+      photoCount.textContent = photos;
+      videoCount.textContent = videos;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function detectType(file) {
+      if (!file) return null;
+      if (file.type.startsWith('image/')) return 'photo';
+      if (file.type.startsWith('video/')) return 'video';
+      return null;
+    }
+
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('mediaFile');
+      const titleInput = document.getElementById('mediaTitle');
+      const file = fileInput.files?.[0];
+      const title = titleInput.value.trim() || 'New media';
+      const type = detectType(file);
+
+      if (!file || !type) {
+        alert('Please choose a valid image or video file.');
+        return;
+      }
+
+      const src = await fileToDataUrl(file);
+      media.unshift({ id: crypto.randomUUID(), type, title, src });
+      saveMedia();
+      render();
+      fileInput.value = '';
+      titleInput.value = '';
+      alert('Media uploaded to the gallery.');
+    });
+
+    document.getElementById('loadDemoBtn').addEventListener('click', () => {
+      media = [...seedMedia];
+      saveMedia();
+      render();
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const pass = document.getElementById('adminPassword').value;
+      if (pass === ADMIN_PASSWORD) {
+        sessionStorage.setItem(ADMIN_KEY, '1');
+        adminPanel.classList.add('show');
+        alert('Admin unlocked.');
+      } else {
+        alert('Incorrect admin password.');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(ADMIN_KEY);
+      adminPanel.classList.remove('show');
+      alert('Admin locked.');
+    });
+
+    gallery.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const item = media.find(m => m.id === id);
+      if (!item) return;
+
+      if (action === 'delete') {
+        const ok = confirm(`Delete "${item.title}"?`);
+        if (!ok) return;
+        media = media.filter(m => m.id !== id);
+        saveMedia();
+        render();
+      }
+
+      if (action === 'download') {
+        if (item.type === 'video') {
+          const a = document.createElement('a');
+          a.href = item.src;
+          a.download = `${slugify(item.title)}.mp4`;
+          a.click();
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = item.src;
+        a.download = `${slugify(item.title)}.jpg`;
+        a.click();
+      }
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        render();
+      });
+    });
+
+    function slugify(str) {
+      return String(str)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'media';
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function syncAdminState() {
+      if (sessionStorage.getItem(ADMIN_KEY) === '1') adminPanel.classList.add('show');
+    }
+
+    syncAdminState();
+    render();
+  </script>
+</body>
+</html>
